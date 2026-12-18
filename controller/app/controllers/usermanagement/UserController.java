@@ -18,6 +18,7 @@ import org.sunbird.auth.verifier.AccessTokenValidator;
 import org.sunbird.exception.ProjectCommonException;
 import org.sunbird.exception.ResponseCode;
 import org.sunbird.keys.JsonKey;
+import org.sunbird.logging.LoggerUtil;
 import org.sunbird.operations.ActorOperations;
 import org.sunbird.request.Request;
 import org.sunbird.util.DataCacheHandler;
@@ -33,6 +34,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 public class UserController extends BaseController {
+
+  private static final LoggerUtil logger = new LoggerUtil(UserController.class);
 
   @Inject
   @Named("sso_user_create_actor")
@@ -353,9 +356,13 @@ public class UserController extends BaseController {
           ProjectUtil.formatMessage(ResponseCode.mandatoryParamsMissing.getErrorMessage(), JsonKey.REQUEST));
     }
     Map<String, Object> userMap = (Map<String, Object>) requestMap.get(JsonKey.REQUEST);
+    logger.info(
+        "UserController:createSSOIntegrationUser: raw request payload before org-rename: " + userMap);
     if (userMap.containsKey(JsonKey.ORG)) {
       userMap.put(JsonKey.ORG_ID, userMap.remove(JsonKey.ORG));
     }
+      logger.info(
+              "UserController:createSSOIntegrationUser: raw request payload after org-rename: " + userMap);
     if (userMap.containsKey(JsonKey.ROLE) && !userMap.containsKey(JsonKey.ROLES)) {
       Object roleValue = userMap.remove(JsonKey.ROLE);
       userMap.put(
